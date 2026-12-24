@@ -1,0 +1,1968 @@
+{
+    "info": {
+        "name": "Officemate Backend API",
+        "description": "Complete API collection for Officemate Backend - Modular Monolith Architecture",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "_postman_id": "officemate-backend-api-v1",
+        "version": "1.0.0"
+    },
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "token",
+                "value": "{{accessToken}}",
+                "type": "string"
+            }
+        ]
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8080",
+            "type": "string"
+        },
+        {
+            "key": "accessToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "refreshToken",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "userId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "phoneNumber",
+            "value": "+12025551234",
+            "type": "string"
+        },
+        {
+            "key": "rideId",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "bookingId",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Health Check",
+            "item": [
+                {
+                    "name": "Application Health",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/actuator/health",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "actuator",
+                                "health"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Auth Service Health",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/health",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "health"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "Register New User",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200 || pm.response.code === 201) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.userId) {",
+                                    "        pm.collectionVariables.set('userId', response.userId);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/register",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "register"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Verify Mobile OTP (Registration)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.accessToken) {",
+                                    "        pm.collectionVariables.set('accessToken', response.accessToken);",
+                                    "    }",
+                                    "    if (response.refreshToken) {",
+                                    "        pm.collectionVariables.set('refreshToken', response.refreshToken);",
+                                    "    }",
+                                    "    if (response.userId) {",
+                                    "        pm.collectionVariables.set('userId', response.userId);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"123456\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/verify-mobile-otp",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "verify-mobile-otp"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Login",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "login"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Verify Login OTP",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.accessToken) {",
+                                    "        pm.collectionVariables.set('accessToken', response.accessToken);",
+                                    "    }",
+                                    "    if (response.refreshToken) {",
+                                    "        pm.collectionVariables.set('refreshToken', response.refreshToken);",
+                                    "    }",
+                                    "    if (response.userId) {",
+                                    "        pm.collectionVariables.set('userId', response.userId);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"phoneNumber\": \"{{phoneNumber}}\",\n  \"otp\": \"123456\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/verify-login-otp",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "verify-login-otp"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Refresh Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 200) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.accessToken) {",
+                                    "        pm.collectionVariables.set('accessToken', response.accessToken);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/refresh",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "refresh"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "logout"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Add Corporate Email",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"corporateEmail\": \"user@company.com\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/add-corporate-email",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "add-corporate-email"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Verify Email OTP",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"otp\": \"123456\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/verify-email-otp",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "verify-email-otp"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Resend Email OTP",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/resend-email-otp",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "resend-email-otp"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Corporate Email",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"mobileOtp\": \"123456\",\n  \"newCorporateEmail\": \"newemail@company.com\",\n  \"changeReason\": \"Changed company\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/update-corporate-email",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "update-corporate-email"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Profile Management",
+            "item": [
+                {
+                    "name": "Get User Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update User Profile",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"dateOfBirth\": \"1990-01-01\",\n  \"gender\": \"MALE\",\n  \"profileImageUrl\": \"https://example.com/profile.jpg\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Driver Profile",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"licenseNumber\": \"DL123456\",\n  \"licenseExpiry\": \"2025-12-31\",\n  \"maxDetourDistance\": 500,\n  \"vehicle\": {\n    \"vehicleType\": \"CAR\",\n    \"fuelType\": \"PETROL\",\n    \"make\": \"Toyota\",\n    \"model\": \"Camry\",\n    \"year\": 2020,\n    \"licensePlate\": \"ABC123\",\n    \"capacity\": 4\n  },\n  \"routePreferences\": {\n    \"startLatitude\": 37.7749,\n    \"startLongitude\": -122.4194,\n    \"startAddress\": \"123 Home Street, San Francisco, CA\",\n    \"endLatitude\": 37.3382,\n    \"endLongitude\": -121.8863,\n    \"endAddress\": \"456 Office Ave, San Jose, CA\",\n    \"preferredStartTimes\": [\"08:00\", \"17:00\"],\n    \"active\": true\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile/driver-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile",
+                                "driver-profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Driver Profile",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"licenseNumber\": \"DL789456\",\n  \"licenseExpiry\": \"2026-12-31\",\n  \"maxDetourDistance\": 300,\n  \"vehicle\": {\n    \"vehicleType\": \"CAR\",\n    \"fuelType\": \"HYBRID\",\n    \"make\": \"Honda\",\n    \"model\": \"CR-V\",\n    \"year\": 2021,\n    \"licensePlate\": \"XYZ789\",\n    \"capacity\": 5\n  },\n  \"routePreferences\": {\n    \"startLatitude\": 37.7849,\n    \"startLongitude\": -122.4094,\n    \"startAddress\": \"789 New Home Street, San Francisco, CA\",\n    \"endLatitude\": 37.3382,\n    \"endLongitude\": -121.8863,\n    \"endAddress\": \"456 Office Ave, San Jose, CA\",\n    \"preferredStartTimes\": [\"08:30\", \"17:30\"],\n    \"active\": true\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile/driver-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile",
+                                "driver-profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Driver Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile/driver-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile",
+                                "driver-profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Rider Profile",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"genderPreference\": \"NO_PREFERENCE\",\n  \"vehicleTypePreferences\": [\n    \"CAR\",\n    \"MOTORCYCLE\"\n  ],\n  \"routePreferences\": {\n    \"startLatitude\": 37.7749,\n    \"startLongitude\": -122.4194,\n    \"startAddress\": \"123 Home Street, San Francisco, CA\",\n    \"endLatitude\": 37.3382,\n    \"endLongitude\": -121.8863,\n    \"endAddress\": \"456 Office Ave, San Jose, CA\",\n    \"preferredStartTimes\": [\n      \"08:00\",\n      \"17:00\"\n    ],\n    \"active\": true\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile/rider-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile",
+                                "rider-profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Rider Profile",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"genderPreference\": \"FEMALE_ONLY\",\n  \"vehicleTypePreferences\": [\n    \"CAR\"\n  ],\n  \"routePreferences\": {\n    \"startLatitude\": 37.7849,\n    \"startLongitude\": -122.4094,\n    \"startAddress\": \"789 New Home Street, San Francisco, CA\",\n    \"endLatitude\": 37.3382,\n    \"endLongitude\": -121.8863,\n    \"endAddress\": \"456 Office Ave, San Jose, CA\",\n    \"preferredStartTimes\": [\n      \"08:30\",\n      \"17:30\"\n    ],\n    \"active\": true\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile/rider-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile",
+                                "rider-profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Rider Profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/profile/rider-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "profile",
+                                "rider-profile"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Wallet Management",
+            "item": [
+                {
+                    "name": "Get Wallet Status",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/wallet",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "wallet"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Add Payment Method",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"methodType\": \"CREDIT_CARD\",\n  \"identifier\": \"4111111111111111\",\n  \"isPrimary\": true,\n  \"metadata\": {\n    \"cardHolderName\": \"John Doe\",\n    \"expiryMonth\": \"12\",\n    \"expiryYear\": \"2025\"\n  }\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/wallet/payment-methods",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "wallet",
+                                "payment-methods"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Configure Auto-Reload",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"enabled\": true,\n  \"threshold\": 10.00,\n  \"reloadAmount\": 50.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/wallet/auto-reload",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "wallet",
+                                "auto-reload"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Link Bank Account",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"accountNumber\": \"1234567890\",\n  \"bankName\": \"HDFC Bank\",\n  \"ifscCode\": \"HDFC0001234\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/wallet/bank-account",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "wallet",
+                                "bank-account"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Safety & Emergency",
+            "item": [
+                {
+                    "name": "Add Emergency Contact",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Jane Doe\",\n  \"phoneNumber\": \"+12025559876\",\n  \"relationship\": \"SPOUSE\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/emergency-contacts",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "emergency-contacts"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Emergency Contacts",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/emergency-contacts",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "emergency-contacts"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Emergency Contact",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Jane Smith\",\n  \"phoneNumber\": \"+12025559876\",\n  \"relationship\": \"SPOUSE\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/emergency-contacts/:contactId",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "emergency-contacts",
+                                ":contactId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "contactId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Emergency Contact",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/emergency-contacts/:contactId",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "emergency-contacts",
+                                ":contactId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "contactId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Add Family Sharing Contact",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"John Doe Jr\",\n  \"phoneNumber\": \"+12025555678\",\n  \"relationship\": \"CHILD\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/family-sharing",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "family-sharing"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Family Sharing Contacts",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/family-sharing",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "family-sharing"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Family Sharing Contact",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"John Doe Jr\",\n  \"phoneNumber\": \"+12025555678\",\n  \"relationship\": \"CHILD\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/family-sharing/:sharingId",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "family-sharing",
+                                ":sharingId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "sharingId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Delete Family Sharing Contact",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/family-sharing/:sharingId",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "family-sharing",
+                                ":sharingId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "sharingId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Safety Settings",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/safety-settings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "safety-settings"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Safety Settings",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"emergencyContacts\": [\n    {\n      \"name\": \"Jane Doe\",\n      \"phoneNumber\": \"+12025559876\",\n      \"relationship\": \"SPOUSE\",\n      \"isPrimary\": true\n    }\n  ],\n  \"familySharingContacts\": [\n    {\n      \"name\": \"John Doe Jr\",\n      \"phoneNumber\": \"+12025555678\",\n      \"email\": \"john.jr@example.com\",\n      \"receiveRideUpdates\": true\n    }\n  ]\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/safety-settings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "users",
+                                "{{userId}}",
+                                "safety-settings"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Ride Management",
+            "item": [
+                {
+                    "name": "Create Ride Offer",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.rideId) {",
+                                    "        pm.collectionVariables.set('rideId', response.rideId);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"startLatitude\": 37.7749,\n  \"startLongitude\": -122.4194,\n  \"startAddress\": \"123 Home Street, San Francisco, CA\",\n  \"endLatitude\": 37.3382,\n  \"endLongitude\": -121.8863,\n  \"endAddress\": \"456 Office Ave, San Jose, CA\",\n  \"departureTime\": \"2025-12-15T08:00:00\",\n  \"availableSeats\": 3,\n  \"maxDetourKm\": 0.5}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/offer",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "offer"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Ride from Preference",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.rideId) {",
+                                    "        pm.collectionVariables.set('rideId', response.rideId);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/offer/from-preference?routeType=HOME_TO_WORK&departureTime=2025-12-15T08:00:00",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "offer",
+                                "from-preference"
+                            ],
+                            "query": [
+                                {
+                                    "key": "routeType",
+                                    "value": "HOME_TO_WORK"
+                                },
+                                {
+                                    "key": "departureTime",
+                                    "value": "2025-12-15T08:00:00"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Ride Details",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/{{rideId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "{{rideId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search Rides",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"startLatitude\": 37.7749,\n  \"startLongitude\": -122.4194,\n  \"endLatitude\": 37.3382,\n  \"endLongitude\": -121.8863,\n  \"departureTime\": \"2025-12-15T08:00:00\",\n  \"maxDetourKm\": 0.5\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/search",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "search"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Search Rides from Preference",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/search/from-preference?routeType=HOME_TO_WORK",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "search",
+                                "from-preference"
+                            ],
+                            "query": [
+                                {
+                                    "key": "routeType",
+                                    "value": "HOME_TO_WORK"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get My Rides",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/my-rides",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "my-rides"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get My Rides (Filtered)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/my-rides?status=ACTIVE",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "my-rides"
+                            ],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "ACTIVE"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Cancel Ride",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/{{rideId}}/cancel?reason=Emergency",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "{{rideId}}",
+                                "cancel"
+                            ],
+                            "query": [
+                                {
+                                    "key": "reason",
+                                    "value": "Emergency"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Update Ride Status",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/{{rideId}}/status?status=IN_PROGRESS",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "{{rideId}}",
+                                "status"
+                            ],
+                            "query": [
+                                {
+                                    "key": "status",
+                                    "value": "IN_PROGRESS"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Upcoming Rides",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/upcoming",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "upcoming"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Favorite Driver Management",
+            "item": [
+                {
+                    "name": "Get Favorite Drivers",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/favorites",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "favorites"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Add Favorite Driver",
+                    "request": {
+                        "method": "POST",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/favorites/:driverId",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "favorites",
+                                ":driverId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "driverId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Remove Favorite Driver",
+                    "request": {
+                        "method": "DELETE",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/favorites/:driverId",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "favorites",
+                                ":driverId"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "driverId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Check Favorite Status",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/favorites/:driverId/status",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "favorites",
+                                ":driverId",
+                                "status"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "driverId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Favorite Count",
+                    "request": {
+                        "method": "GET",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/favorites/count",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "favorites",
+                                "count"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Enable Notifications",
+                    "request": {
+                        "method": "PUT",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/favorites/:driverId/notifications/enable",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "favorites",
+                                ":driverId",
+                                "notifications",
+                                "enable"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "driverId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Disable Notifications",
+                    "request": {
+                        "method": "PUT",
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/favorites/:driverId/notifications/disable",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "favorites",
+                                ":driverId",
+                                "notifications",
+                                "disable"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "driverId",
+                                    "value": ""
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Booking Management",
+            "item": [
+                {
+                    "name": "Create Booking",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.bookingId) {",
+                                    "        pm.collectionVariables.set('bookingId', response.bookingId);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"rideId\": \"{{rideId}}\",\n  \"pickupLatitude\": 37.7849,\n  \"pickupLongitude\": -122.4094,\n  \"pickupAddress\": \"789 Pickup Street, San Francisco, CA\",\n  \"dropoffLatitude\": 37.3282,\n  \"dropoffLongitude\": -121.8763,\n  \"dropoffAddress\": \"123 Dropoff Ave, San Jose, CA\",\n  \"riderNotes\": \"Please call when you arrive\",\n  \"preferredSeat\": \"Front passenger\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Create Booking from Preference",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "exec": [
+                                    "if (pm.response.code === 201) {",
+                                    "    const response = pm.response.json();",
+                                    "    if (response.bookingId) {",
+                                    "        pm.collectionVariables.set('bookingId', response.bookingId);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/from-preference?rideId={{rideId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "from-preference"
+                            ],
+                            "query": [
+                                {
+                                    "key": "rideId",
+                                    "value": "{{rideId}}"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Confirm Booking (Driver)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/{{bookingId}}/confirm",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "{{bookingId}}",
+                                "confirm"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Reject Booking (Driver)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/{{bookingId}}/reject?reason=Vehicle full",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "{{bookingId}}",
+                                "reject"
+                            ],
+                            "query": [
+                                {
+                                    "key": "reason",
+                                    "value": "Vehicle full"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Cancel Booking (Rider) - Test Cancellation Fees",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/{{bookingId}}/cancel?reason=Change of plans",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "{{bookingId}}",
+                                "cancel"
+                            ],
+                            "query": [
+                                {
+                                    "key": "reason",
+                                    "value": "Change of plans"
+                                }
+                            ]
+                        },
+                        "description": "This endpoint tests the new cancellation fee functionality implemented in BookingServiceImpl"
+                    }
+                },
+                {
+                    "name": "Mark Picked Up (Driver)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/{{bookingId}}/pickup",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "{{bookingId}}",
+                                "pickup"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Mark Dropped Off (Driver)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/{{bookingId}}/dropoff",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "{{bookingId}}",
+                                "dropoff"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Mark No Show (Driver)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/{{bookingId}}/no-show",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "{{bookingId}}",
+                                "no-show"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Ride Bookings (Driver)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/ride/{{rideId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "ride",
+                                "{{rideId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get My Bookings (Rider)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/my-bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "my-bookings"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Active Bookings (Rider)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/active-bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "active-bookings"
+                            ]
+                        },
+                        "description": "Retrieves active bookings (CONFIRMED or PICKED_UP status) for the authenticated rider"
+                    }
+                },
+                {
+                    "name": "Get Booking History (Rider)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/history?limit=10&offset=0",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "history"
+                            ],
+                            "query": [
+                                {
+                                    "key": "limit",
+                                    "value": "10",
+                                    "description": "Maximum number of bookings to return"
+                                },
+                                {
+                                    "key": "offset",
+                                    "value": "0",
+                                    "description": "Number of bookings to skip for pagination"
+                                }
+                            ]
+                        },
+                        "description": "Retrieves paginated booking history for the authenticated rider, ordered by creation date (most recent first)"
+                    }
+                },
+                {
+                    "name": "Get Pending Bookings (Driver)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/pending",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "pending"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Check Can Book Ride",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/rides/bookings/can-book/{{rideId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "rides",
+                                "bookings",
+                                "can-book",
+                                "{{rideId}}"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Security Management",
+            "item": [
+                {
+                    "name": "Check CAPTCHA Requirement",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"identifier\": \"+12025551234\",\n  \"ipAddress\": \"192.168.1.1\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/security/captcha/check",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "security",
+                                "captcha",
+                                "check"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Verify CAPTCHA",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"challengeId\": \"challenge-id-here\",\n  \"captchaResponse\": \"captcha-token-here\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/security/captcha/verify",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "security",
+                                "captcha",
+                                "verify"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Check Lockout Status",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/security/lockout/status/:identifier",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "security",
+                                "lockout",
+                                "status",
+                                ":identifier"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "identifier",
+                                    "value": "+12025551234"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Risk Assessment",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/security/risk-assessment/{{userId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "security",
+                                "risk-assessment",
+                                "{{userId}}"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Get Rate Limit Status",
+                    "request": {
+                        "auth": {
+                            "type": "noauth"
+                        },
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/security/rate-limit/status/:identifier",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "security",
+                                "rate-limit",
+                                "status",
+                                ":identifier"
+                            ],
+                            "variable": [
+                                {
+                                    "key": "identifier",
+                                    "value": "+12025551234"
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "Unlock Account (Admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"identifier\": \"+12025551234\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/security/admin/unlock",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "security",
+                                "admin",
+                                "unlock"
+                            ]
+                        },
+                        "description": "Requires ADMIN role"
+                    }
+                },
+                {
+                    "name": "Reset Rate Limit (Admin)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"identifier\": \"+12025551234\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/security/admin/reset-rate-limit",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "security",
+                                "admin",
+                                "reset-rate-limit"
+                            ]
+                        },
+                        "description": "Requires ADMIN role"
+                    }
+                }
+            ]
+        }
+    ]
+}
